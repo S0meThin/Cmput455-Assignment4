@@ -1,2 +1,4 @@
 __pycache__/
 game_result.txt
+debug_log.txt
+play_match_debug.py

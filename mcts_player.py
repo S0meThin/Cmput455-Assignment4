@@ -62,6 +62,7 @@ class Player(CommandInterface):
     """A HeapGo player implementing MCTS."""
 
     def __init__(self) -> None:
+        self.MCTS_root = None
         super().__init__()
 
     def mcts_select(self, node: Node):
@@ -137,6 +138,13 @@ class Player(CommandInterface):
 
         return greedy_move
 
+    def compare_states(self, state1, state2):
+        """Verify if two states are equal or not."""
+        equal = (state1.heaps == state2.heaps
+                 and state1.toplay == state2.toplay
+                 and state1.score == state2.score)
+        return equal
+
     def cmd_genmove(self, args: str) -> bool:
         """Make a move according to MCTS."""
         if self.game is None:
@@ -149,15 +157,24 @@ class Player(CommandInterface):
 
         # MCTS loop
 
-        # Create the root node
-        state_copy = self.game.copy()
-        root = Node(state_copy)
+        # Reset the root node if it is not valid
+        if (self.MCTS_root is not None
+                and not self.compare_states(self.MCTS_root.state, self.game)):
+            self.MCTS_root = None
+
+        # Create the root node if it does not exists
+        if self.MCTS_root is None:
+            state_copy = self.game.copy()
+            self.MCTS_root = Node(state_copy)
+
+        print_error(
+            f"The root has been visited {self.MCTS_root.num_visits} times.")
 
         deadline = time.time() + GENMOVE_TIME
         while time.time() < deadline:
             # Run MCTS until we run out of time
             # 1. Select
-            node = self.mcts_select(root)
+            node = self.mcts_select(self.MCTS_root)
             # 2. Expand
             node = self.mcts_expand(node)
             # 3. Simulate
@@ -169,7 +186,7 @@ class Player(CommandInterface):
         max_visits = -1
         selected_child = None
         selected_move = None
-        for move, child in root.children.items():
+        for move, child in self.MCTS_root.children.items():
             if child.num_visits > max_visits:
                 selected_move = move
                 selected_child = child
@@ -177,9 +194,33 @@ class Player(CommandInterface):
 
         print_error(
             f"Selected move - {selected_move}: winrate: {selected_child.num_wins / selected_child.num_visits}, visits: {selected_child.num_visits}")
+
+        # Play the move
         self.game.play(selected_move)
         print(selected_move)
+
+        # Update the root node
+        self.MCTS_root = selected_child
+        self.MCTS_root.parent = None
+
         return True
+
+    def cmd_play(self, args: str) -> bool:
+        if super().cmd_play(args):
+            heap_number = parse_heap_number(args)
+            if self.MCTS_root is None:
+                pass
+            # Check if the move was one of the roots children
+            elif heap_number in self.MCTS_root.children.keys():
+                self.MCTS_root = self.MCTS_root.children[heap_number]
+                self.MCTS_root.parent = None
+            else:
+                # If not clear out the old tree so it can be regenerated
+                self.MCTS_root = None
+
+            return True
+
+        return False
 
 
 if __name__ == "__main__":
