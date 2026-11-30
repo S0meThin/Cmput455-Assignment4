@@ -82,8 +82,6 @@ class Player(CommandInterface):
         if len(node.untried_moves) == 0:
             return node
 
-        # # Choose the first untried move
-        # move = node.untried_moves.pop(0)
         # Choose the best move greedily
         move = self.greedy_choice(node.untried_moves, node.state)
         node.untried_moves.remove(move)
@@ -125,9 +123,12 @@ class Player(CommandInterface):
             # Only update the win count on nodes that correspond to the winning colour
             if node.parent is not None:
                 player = node.parent.state.toplay
-                difference = final_scores[player] - final_scores[opponent(player)]
+                difference = final_scores[player] - \
+                    final_scores[opponent(player)]
 
-                reward = difference / (abs(final_scores[player]) + abs(final_scores[opponent(player)]) + 1)
+                reward = difference / \
+                    (abs(final_scores[player]) +
+                     abs(final_scores[opponent(player)]) + 1)
 
                 node.total_reward += reward
 
@@ -138,13 +139,25 @@ class Player(CommandInterface):
         highest_score = -1
         greedy_move = moves[0]
         for move in moves:
-            taken, score = state.play_move(move)
+            score = self.evaluate_move(state.heaps[move], state.toplay)
             if score > highest_score:
                 greedy_move = move
                 highest_score = score
-            state.undo_move(move, taken, score)
 
         return greedy_move
+
+    def evaluate_move(self, heap: list, colour: str) -> int:
+        """Return the score from playing a move."""
+        score = 0
+        index = -1
+        # Count all your color tokens and 1 of your opponents
+        while (index*-1) <= len(heap):
+            score += heap[index][1]
+            if heap[index][0] != colour:
+                break
+            index -= 1
+
+        return score
 
     def compare_states(self, state1, state2):
         """Verify if two states are equal or not."""
