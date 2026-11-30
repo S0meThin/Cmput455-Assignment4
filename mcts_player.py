@@ -1,6 +1,14 @@
 # MCTS player for assignment 4
 
-# IN PROGRESS
+# Improvment Ideas:
+# - Use an e-greedy policy for the simulations [DONE]
+# - Increase the time limit
+# - Speed up the code
+# - Find a better C value
+# - Use score difference for backprop rather than win/loss
+# - Move ordering [DONE]
+# - Use the same tree between moves instead of rebuilding
+# - Try using an exact solver at the end
 
 import random
 import time
@@ -12,7 +20,8 @@ from heapgo import *  # the Heap Go game and command interface
 # MCTS player settings
 # ---------------------------------------------------------------------------
 GENMOVE_TIME = 1.0  # seconds of simulations per genmove
-C = math.sqrt(2)
+C = math.sqrt(2)  # Exploration constant for UCT
+e = 0.10  # epsilon for e-greedy simulations
 
 
 # MCTS Node
@@ -50,6 +59,8 @@ class Node:
 
 # MCTS Player
 class Player(CommandInterface):
+    """A HeapGo player implementing MCTS."""
+
     def __init__(self) -> None:
         super().__init__()
 
@@ -67,8 +78,11 @@ class Player(CommandInterface):
         if len(node.untried_moves) == 0:
             return node
 
-        # Choose the first untried move
-        move = node.untried_moves.pop(0)
+        # # Choose the first untried move
+        # move = node.untried_moves.pop(0)
+        # Choose the best move greedily
+        move = self.greedy_choice(node.untried_moves, node.state)
+        node.untried_moves.remove(move)
         # Copy the game state and play the move
         state_copy = node.state.copy()
         state_copy.play_move(move)
@@ -84,11 +98,16 @@ class Player(CommandInterface):
         """Run a rollout from the current node to the terminal node. Return the winner."""
         # Make a copy of the state to run the simulation on
         state_copy = node.state.copy()
-        # Play random moves until the game is over
+        # Play e-greedy moves until the game is over
         while not state_copy.game_over():
-            # Choose a random move
             moves = state_copy.legal_moves()
-            move = random.choice(moves)
+            # With probability e choose a random move
+            if random.random() < e:
+                # Choose a random move
+                move = random.choice(moves)
+            # With probability 1-e choose a greedy move
+            else:
+                move = self.greedy_choice(moves, state_copy)
             # Play the move
             state_copy.play_move(move)
 
@@ -105,7 +124,21 @@ class Player(CommandInterface):
 
             node = node.parent
 
+    def greedy_choice(self, moves: list, state: HeapGo):
+        """Return the move that gives us the most points."""
+        highest_score = -1
+        greedy_move = moves[0]
+        for move in moves:
+            taken, score = state.play_move(move)
+            if score > highest_score:
+                greedy_move = move
+                highest_score = score
+            state.undo_move(move, taken, score)
+
+        return greedy_move
+
     def cmd_genmove(self, args: str) -> bool:
+        """Make a move according to MCTS."""
         if self.game is None:
             print_error("no game started")
             return False
