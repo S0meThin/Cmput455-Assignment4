@@ -40,7 +40,7 @@ class Node:
 
     def get_best_child(self):
         """Return the nodes child with the highest UCT value."""
-        highest_value = -1
+        highest_value = float('-inf')
         best_child = None
         for move, child in self.children.items():
             if child.num_visits == 0:
