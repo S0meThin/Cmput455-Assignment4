@@ -5,7 +5,7 @@
 # - Increase the time limit
 # - Speed up the code
 # - Find a better C value
-# - Use score difference for backprop rather than win/loss
+# - Use score difference for backprop rather than win/loss [DONE]
 # - Move ordering [DONE]
 # - Use the same tree between moves instead of rebuilding [DONE]
 # - Try using an exact solver at the end
@@ -34,7 +34,7 @@ class Node:
         self.children = {}
         self.num_visits = 0
         # A win for a child counts for the player who made the move creating the child
-        self.num_wins = 0
+        self.reward = 0
         self.state = state
         self.untried_moves = self.state.legal_moves()
 
@@ -112,16 +112,21 @@ class Player(CommandInterface):
             # Play the move
             state_copy.play_move(move)
 
-        # Return the winner
-        return state_copy.winner()
+        # Return the score
+        return state_copy.score.copy()
 
-    def mcts_backprop(self, node: Node, winner):
+    def mcts_backprop(self, node: Node, final_scores):
         """Propagate the winner from the simulation back up through the tree by updating nodes."""
         while node is not None:
             node.num_visits += 1
             # Only update the win count on nodes that correspond to the winning colour
-            if node.parent is not None and node.parent.state.toplay == winner:
-                node.num_wins += 1
+            if node.parent is not None:
+                player = node.parent.state.toplay
+                difference = final_scores[player] - final_scores[opponent(player)]
+
+                reward = difference / (abs(final_scores[player]) + abs(final_scores[opponent(player)]) + 1)
+
+                node.total_reward += reward
 
             node = node.parent
 
@@ -178,9 +183,9 @@ class Player(CommandInterface):
             # 2. Expand
             node = self.mcts_expand(node)
             # 3. Simulate
-            winner = self.mcts_simulate(node)
+            final_scores = self.mcts_simulate(node)
             # 4. Backprop
-            self.mcts_backprop(node, winner)
+            self.mcts_backprop(node, final_scores)
 
         # Choose the move from the most visited child
         max_visits = -1
@@ -193,7 +198,7 @@ class Player(CommandInterface):
                 max_visits = child.num_visits
 
         print_error(
-            f"Selected move - {selected_move}: winrate: {selected_child.num_wins / selected_child.num_visits}, visits: {selected_child.num_visits}")
+            f"Selected move - {selected_move}: avg reward: {(selected_child.total_reward / selected_child.num_visits):.4f}, visits: {selected_child.num_visits}")
 
         # Play the move
         self.game.play(selected_move)
