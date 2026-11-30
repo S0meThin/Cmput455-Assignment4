@@ -7,7 +7,7 @@
 # - Find a better C value
 # - Use score difference for backprop rather than win/loss
 # - Move ordering [DONE]
-# - Use the same tree between moves instead of rebuilding
+# - Use the same tree between moves instead of rebuilding [DONE]
 # - Try using an exact solver at the end
 
 import random
