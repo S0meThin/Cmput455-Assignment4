@@ -34,7 +34,7 @@ class Node:
         self.children = {}
         self.num_visits = 0
         # A win for a child counts for the player who made the move creating the child
-        self.reward = 0
+        self.total_reward = 0
         self.state = state
         self.untried_moves = self.state.legal_moves()
 
@@ -43,11 +43,14 @@ class Node:
         highest_value = -1
         best_child = None
         for move, child in self.children.items():
-            win_rate = child.num_wins / child.num_visits
+            if child.num_visits == 0:
+                return child
+
+            avg_reward = child.total_reward / child.num_visits
             child_num_visits = child.num_visits
             parent_num_visits = child.parent.num_visits
 
-            UCT = win_rate + C * \
+            UCT = avg_reward + C * \
                 math.sqrt(math.log(parent_num_visits) / child_num_visits)
 
             if UCT > highest_value:
