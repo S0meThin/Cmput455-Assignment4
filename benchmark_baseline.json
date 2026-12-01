@@ -1,0 +1,42 @@
+{
+  "seconds": 1.0,
+  "player": "mcts_player.py",
+  "positions": {
+    "heapgo1 start": {
+      "rate": 470.0,
+      "fingerprint": "8cfdc100aeb5c052"
+    },
+    "heapgo1 middle": {
+      "rate": 1002.0,
+      "fingerprint": "55134256036edec5"
+    },
+    "heapgo1 late": {
+      "rate": 4002.0,
+      "fingerprint": "29fa1a62680802e9"
+    },
+    "heapgo2 start": {
+      "rate": 553.0,
+      "fingerprint": "2cae65e66e232977"
+    },
+    "heapgo2 middle": {
+      "rate": 1227.0,
+      "fingerprint": "a751fd6c992851c4"
+    },
+    "heapgo2 late": {
+      "rate": 5572.0,
+      "fingerprint": "cfdaeb9986341ee9"
+    },
+    "heapgo3 start": {
+      "rate": 520.0,
+      "fingerprint": "b7a20d66b3fa27c0"
+    },
+    "heapgo3 middle": {
+      "rate": 1101.0,
+      "fingerprint": "438d9a2991501aad"
+    },
+    "heapgo3 late": {
+      "rate": 4234.0,
+      "fingerprint": "aaff06d341fc97f7"
+    }
+  }
+}
