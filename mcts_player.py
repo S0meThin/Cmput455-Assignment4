@@ -19,7 +19,7 @@ from heapgo import *  # the Heap Go game and command interface
 # ---------------------------------------------------------------------------
 # MCTS player settings
 # ---------------------------------------------------------------------------
-GENMOVE_TIME = 1.0  # seconds of simulations per genmove
+GENMOVE_TIME = 28.0  # seconds of simulations per genmove
 C = math.sqrt(2)  # Exploration constant for UCT
 e = 0.10  # epsilon for e-greedy simulations
 
